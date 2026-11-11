@@ -10,7 +10,12 @@ A crypto market-microstructure research stack on Binance USDⓈ-M perpetual futu
 
 The owner is Aditya (NTU MFE). This is his flagship project for **Quantitative Researcher** interviews at HFT / market-making firms, with Quant Developer as a secondary target. He must be able to defend every line in a 30-minute interview. See `ROADMAP.md` for phases, tasks and definitions of done.
 
-**Current phase: 0** (update this line when a phase completes)
+**Current phase: 1** — started 11 Nov 2026, time-boxed to 25 Nov. Phase 0's recorder runs continuously on a Google Cloud VM and syncs to `gs://euphoric-truth-421609-market-maker-data/raw`; the laptop's `recorder/data` is a stale copy ending 20 Oct 2026, so data comes from GCS. (Update this line when a phase completes.)
+
+## Time budget and scope discipline (set 11 Nov 2026)
+~8 hr/week: roughly 1 hr on weekdays plus a 3 hr Saturday block. The project is five weeks behind its original schedule, and the response is narrower scope rather than a longer calendar.
+
+When Aditya proposes work that is not on the current phase's critical path, say so plainly and point at `docs/ideas.md`. Concretely: Phase 1 ships correct and plain — no latency optimisation, no data-structure comparisons. Phase 2 ships L1 OFI end to end before any second feature is started. Phase 2's central finding must exist by 21 Dec 2026, because that is the resume line for the January applications.
 
 ## Your role: pair-programmer and reviewer — NOT the author
 Aditya writes the implementation himself. This is a build-to-learn project.
@@ -55,6 +60,7 @@ Each experiment gets `experiments/YYYY-MM-DD_short-name/` with `config.json` (wh
 ## Data source facts
 - Binance USDⓈ-M local order book procedure: buffer `@depth` events → REST snapshot `fapi/v1/depth?limit=1000` → drop events with `u < lastUpdateId` → first applied event must satisfy `U <= lastUpdateId <= u` → every next event's `pu` must equal previous `u`, else resync from snapshot. Quantities are absolute; qty 0 removes the level; removing a missing level is normal.
 - Raw data path: `data/raw/{exchange}/{symbol}/{stream}/YYYY-MM-DD/HH.jsonl.zst` (gitignored).
+- **Archive of record:** `gs://euphoric-truth-421609-market-maker-data/raw/{symbol}/{stream}/YYYY-MM-DD/HH.jsonl.zst`, same layout. The recording VM keeps only the last ~3 hours locally (`sync_and_cleanup.sh`), so anything older is read from GCS.
 - Fees and tick sizes are read from config, never hard-coded.
 
 ## Commands
