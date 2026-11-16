@@ -15,12 +15,6 @@ enum class Side
     Sell
 };
 
-// Price, Qty and Timestamp each hold one int64_t. Giving each its own struct
-// means the compiler will not let you pass a Qty where a Price is expected.
-//
-// The `operator<=>` line tells the compiler to write all six comparisons
-// (==, !=, <, <=, >, >=) for us, by comparing the single member.
-
 struct Price
 {
     int64_t ticks;

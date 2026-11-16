@@ -7,6 +7,60 @@
 #include <optional>
 #include <stdexcept>
 #include <span>
+#include <deque>
+#include <cstddef>
+
+template <typename T>
+class BoundedQueue
+{
+    std::deque<T> data;
+    std::size_t capacity;
+
+public:
+    explicit BoundedQueue(size_t max_size) : capacity{max_size} {}
+
+    void push(T value)
+    {
+        if (capacity == 0)
+            return;
+        if (data.size() == capacity)
+        {
+            data.pop_front();
+        }
+        data.push_back(std::move(value));
+    }
+
+    T front()
+    {
+        return data.front();
+    }
+
+    void pop()
+    {
+        data.pop_front();
+        return;
+    }
+
+    bool empty() const
+    {
+        return data.empty();
+    }
+
+    size_t size() const
+    {
+        return data.size();
+    }
+
+    const deque<T> &get() const
+    {
+        return data;
+    }
+
+    void clear()
+    {
+        data.clear();
+    }
+};
 struct Level
 {
     Price price;
