@@ -14,7 +14,7 @@ template <typename T>
 class BoundedQueue
 {
     std::deque<T> data;
-    std::size_t capacity;
+    size_t capacity;
 
 public:
     explicit BoundedQueue(size_t max_size) : capacity{max_size} {}
@@ -51,7 +51,7 @@ public:
         return data.size();
     }
 
-    const deque<T> &get() const
+    const std::deque<T> &get() const
     {
         return data;
     }
@@ -172,5 +172,9 @@ public:
             }
         }
         return count;
+    }
+
+    const OrderBook& get_book() const{
+        return *this;
     }
 };

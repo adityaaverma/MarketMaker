@@ -38,19 +38,21 @@ struct DepthUpdate
 
 class BookSync
 {
-    size_t maxsize;
     State state;
     OrderBook book;
     int64_t last_u;
     int64_t snapshot_id;
-    int64_t resysnc_count;
+    int64_t resync_count_;
     BoundedQueue<DepthUpdate> recent;
 
 public:
-    BookSync() : state{State::WAITING_SNAPSHOT}, book{OrderBook()}, last_u{0},
-                 snapshot_id{0}, resysnc_count{0}, maxsize{maxsize}, recent{maxsize} {}
+    BookSync(size_t maxsize) : state{State::WAITING_SNAPSHOT}, book{OrderBook()}, last_u{0},
+                               snapshot_id{0}, resync_count_{0},
+                               recent{maxsize} {}
 
-    void on_snapshot(Snapshot snap)
+    // 1. remove the explicit, then use (3)
+
+    void on_snapshot(const Snapshot &snap)
     {
         if (state == State::LIVE)
             return;
@@ -68,7 +70,7 @@ public:
         state = State::SYNCING;
         BoundedQueue<DepthUpdate> pending(recent);
         recent.clear();
-        while (pending.empty())
+        while (!pending.empty())
         {
             auto x = pending.front();
             pending.pop();
@@ -76,7 +78,7 @@ public:
         }
     }
 
-    void on_update(DepthUpdate upd)
+    void on_update(const DepthUpdate &upd)
     {
         if (state == State::WAITING_SNAPSHOT)
         {
@@ -104,24 +106,25 @@ public:
                 state = State::LIVE;
                 return;
             }
-
-            if (state == State::LIVE)
+            lose_sync(upd);
+            return;
+        }
+        if (state == State::LIVE)
+        {
+            if (upd.pu != last_u)
             {
-                if (upd.pu != last_u)
-                {
-                    lose_sync(upd);
-                    return;
-                }
-                for (const auto &x : upd.asks)
-                {
-                    book.apply(Side::Sell, x.price, x.qty);
-                }
-                for (const auto &x : upd.bids)
-                {
-                    book.apply(Side::Buy, x.price, x.qty);
-                }
-                last_u = upd.u;
+                lose_sync(upd);
+                return;
             }
+            for (const auto &x : upd.asks)
+            {
+                book.apply(Side::Sell, x.price, x.qty);
+            }
+            for (const auto &x : upd.bids)
+            {
+                book.apply(Side::Buy, x.price, x.qty);
+            }
+            last_u = upd.u;
         }
     }
 
@@ -129,14 +132,21 @@ public:
     {
         book.clear();
         state = State::WAITING_SNAPSHOT;
-        resysnc_count += 1;
+        resync_count_ += 1;
         recent.push(upd);
         return;
     }
 
-    void is_live()
+    bool is_live() const
     {
-        state = State::LIVE;
-        return;
+        return state == State::LIVE;
+    }
+
+    const OrderBook &get_book()const{
+        return book;
+    }
+
+    int64_t resync_count()const{
+        return resync_count_;
     }
 };
