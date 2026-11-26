@@ -28,3 +28,13 @@ rest_poll:
 rotation:
   interval_seconds: 3600 # hourly file rotation
   compression: zstd
+
+
+# From fapi/v1/exchangeInfo (PRICE_FILTER.tickSize, LOT_SIZE.stepSize),
+# checked 2026-11-26. Kept as strings so YAML never turns them into floats.
+# Binance can change these; the C++ parser throws on any off-grid price.
+instruments:
+  BTCUSDT:  { tick_size: "0.10",   lot_size: "0.001" }
+  ETHUSDT:  { tick_size: "0.01",   lot_size: "0.001" }
+  AVAXUSDT: { tick_size: "0.0010", lot_size: "1" }
+

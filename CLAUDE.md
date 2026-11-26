@@ -65,6 +65,6 @@ Each experiment gets `experiments/YYYY-MM-DD_short-name/` with `config.json` (wh
 
 ## Commands
 (Fill in as they are created.)
-- Build engine: `TODO`
-- Run tests: `TODO`
+- Build engine: `cd engine && cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build -j` (first configure downloads GoogleTest v1.15.2)
+- Run tests: `cd engine && ctest --test-dir build --output-on-failure`
 - Run recorder: `cd recorder && source recorder/bin/activate && python -m recorder.main` (stop with Ctrl+C or SIGTERM — both flush the writer cleanly)
